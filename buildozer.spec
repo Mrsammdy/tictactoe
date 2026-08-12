@@ -9,11 +9,16 @@ package.name = tictactoe
 # (str) Package domain (needed for android packaging)
 package.domain = org.game
 
-# (list) Source files to include (let it include python and audio/assets if you get am)
+# (str) Source directory where your main.py lives
+source.dir = .
+
+# (list) Source files to include
 source.include_exts = py,png,jpg,kv,atlas,wav,mp3
 
+# (str) Application versioning
+version = 0.1
+
 # (list) Application requirements
-# comma separated e.g. requirements = python3,kivy
 requirements = python3,kivy
 
 # (str) Supported orientations
@@ -23,6 +28,4 @@ orientation = portrait
 android.permissions = INTERNET
 
 [buildozer]
-
-# (int) Log level (0 = error only, 1 = info, 2 = debug (with command output))
 log_level = 2
