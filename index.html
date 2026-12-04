@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .game-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 24px;
+      padding: 22px;
+      width: 100%;
+      max-width: 390px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+      text-align: center;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 1.5rem; color: #38bdf8; }
+    .sound-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pill-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: #0f172a;
+      padding: 6px;
+      border-radius: 14px;
+    }
+    .pill-group.three { grid-template-columns: repeat(3, 1fr); }
+    .pill {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .pill.active { background: #6366f1; color: #fff; }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .score-box {
+      background: #0f172a;
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .score-box strong { display: block; font-size: 1.25rem; color: #f8fafc; margin-top: 2px; }
+    .status {
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cell {
+      aspect-ratio: 1;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #10b981;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+    .cell:active { transform: scale(0.95); }
+    .cell.o { color: #f59e0b; }
+    .cell.win { background: rgba(16, 185, 129, 0.2); border-color: #10b981; }
+    .restart-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: #10b981;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-card">
+    <div class="header">
+      <h1>🎮 Tic-Tac-Toe Pro</h1>
+      <button class="sound-btn" id="soundToggle">🔊 On</button>
+    </div>
+
+    <div class="controls">
+      <div class="pill-group" id="modeGroup">
+        <button class="pill active" data-mode="cpu">🤖 Vs Computer</button>
+        <button class="pill" data-mode="pvp">👥 2 Players</button>
+      </div>
+      <div class="pill-group three" id="levelGroup">
+        <button class="pill active" data-level="easy">Easy</button>
+        <button class="pill" data-level="medium">Medium</button>
+        <button class="pill" data-level="hard">Hard</button>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-box"><span id="p1Label">You (X)</span><strong id="scoreX">0</strong></div>
+      <div class="score-box">Draws<strong id="scoreD">0</strong></div>
+      <div class="score-box"><span id="p2Label">CPU (O)</span><strong id="scoreO">0</strong></div>
+    </div>
+
+    <div class="status" id="status">Your Turn (X)</div>
+    <div class="board" id="board"></div>
+    <button class="restart-btn" id="restartBtn">🔄 New Round</button>
+  </div>
+
+  <script>
+    let board = Array(9).fill("");
+    let turn = "X";
+    let mode = "cpu";
+    let level = "easy";
+    let gameOver = false;
+    let soundOn = true;
+    let scores = { X: 0, O: 0, D: 0 };
+
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, duration, type = "sine") {
+      if (!soundOn) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSound(event) {
+      if (event === "tapX") playTone(520, 0.1, "triangle");
+      if (event === "tapO") playTone(380, 0.1, "triangle");
+      if (event === "win") { playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.25), 220); }
+      if (event === "draw") { playTone(300, 0.15); setTimeout(() => playTone(260, 0.2), 140); }
+    }
+
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+
+    function getWinner(b) {
+      for (const combo of wins) {
+        const [a, c, d] = combo;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { player: b[a], combo };
+      }
+      if (!b.includes("")) return { player: "D", combo: [] };
+      return null;
+    }
+
+    function minimax(b, isMax) {
+      const res = getWinner(b);
+      if (res) return res.player === "O" ? 10 : res.player === "X" ? -10 : 0;
+      let best = isMax ? -Infinity : Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (!b[i]) {
+          b[i] = isMax ? "O" : "X";
+          const score = minimax(b, !isMax);
+          b[i] = "";
+          best = isMax ? Math.max(best, score) : Math.min(best, score);
+        }
+      }
+      return best;
+    }
+
+    function bestMove() {
+      const empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
+      if (level === "easy") return empty[Math.floor(Math.random() * empty.length)];
+      if (level === "medium" && Math.random() < 0.5) return empty[Math.floor(Math.random() * empty.length)];
+      let bestScore = -Infinity, move = empty[0];
+      for (const i of empty) {
+        board[i] = "O";
+        const score = minimax(board, false);
+        board[i] = "";
+        if (score > bestScore) { bestScore = score; move = i; }
+      }
+      return move;
+    }
+
+    function handleMove(i) {
+      if (board[i] || gameOver) return;
+      board[i] = turn;
+      playSound(turn === "X" ? "tapX" : "tapO");
+      const result = getWinner(board);
+      if (result) {
+        gameOver = true;
+        if (result.player === "D") {
+          scores.D++;
+          statusEl.textContent = "🤝 It's a Draw!";
+          playSound("draw");
+        } else {
+          scores[result.player]++;
+          statusEl.textContent = mode === "cpu"
+            ? (result.player === "X" ? "🎉 You Win!" : "🤖 Computer Wins!")
+            : `🎉 Player ${result.player} Wins!`;
+          playSound("win");
+        }
+        updateScores();
+        render(result.combo);
+        return;
+      }
+      turn = turn === "X" ? "O" : "X";
+      statusEl.textContent = mode === "cpu"
+        ? (turn === "X" ? "Your Turn (X)" : "🤖 Computer Thinking...")
+        : `Player ${turn}'s Turn`;
+      render();
+
+      if (mode === "cpu" && turn === "O" && !gameOver) {
+        setTimeout(() => handleMove(bestMove()), 350);
+      }
+    }
+
+    function updateScores() {
+      document.getElementById("scoreX").textContent = scores.X;
+      document.getElementById("scoreO").textContent = scores.O;
+      document.getElementById("scoreD").textContent = scores.D;
+    }
+
+    function render(winCombo = []) {
+      boardEl.innerHTML = "";
+      board.forEach((val, i) => {
+        const btn = document.createElement("button");
+        btn.className = "cell" + (val === "O" ? " o" : "") + (winCombo.includes(i) ? " win" : "");
+        btn.textContent = val;
+        btn.onclick = () => { if (!(mode === "cpu" && turn === "O")) handleMove(i); };
+        boardEl.appendChild(btn);
+      });
+    }
+
+    function resetRound() {
+      board = Array(9).fill("");
+      turn = "X";
+      gameOver = false;
+      statusEl.textContent = mode === "cpu" ? "Your Turn (X)" : "Player X's Turn";
+      render();
+    }
+
+    document.getElementById("soundToggle").onclick = (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? "🔊 On" : "🔇 Off";
+    };
+
+    document.querySelectorAll("#modeGroup .pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#modeGroup .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        document.getElementById("levelGroup").style.display = mode === "cpu" ? "grid" : "none";
+        document.getElementById("p1Label").textContent = mode === "cpu" ? "You (X)" : "Player X";
+        document.getElementById("p2Label").textContent = mode === "cpu" ? "CPU (O)" : "Player O";
+        scores = { X: 0, O: 0, D: 0 };
+        updateScores();
+        resetRound();
+      };
+    });
+
+    document.querySelectorAll("#levelGroup .pill").forEach(btn => {
+      btn.onclick = () => {
+  
