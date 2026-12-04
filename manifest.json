@@ -1,25 +1,14 @@
-{
-  "name": "TicTac Master",
-  "short_name": "TicTac Master",
-  "start_url": "/tictactoe/",
-  "scope": "/tictactoe/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#311042",
-  "description": "Outsmart the AI or challenge a friend in TicTac Master.",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ]
-}
