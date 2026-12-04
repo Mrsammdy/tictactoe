@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tic-Tac-Toe Pro</title>
+  <title>TicTac Master</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+      background: radial-gradient(circle at top, #311042, #0f172a 75%);
       color: #f8fafc;
       min-height: 100vh;
       display: flex;
@@ -15,299 +15,243 @@
       align-items: center;
       padding: 16px;
     }
-    .game-card {
+    .app {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 22px;
       width: 100%;
-      max-width: 390px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+      max-width: 380px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       text-align: center;
     }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: 1.5rem; color: #38bdf8; }
-    .sound-btn {
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #f8fafc;
-      padding: 8px 12px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .pill-group {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      background: #0f172a;
-      padding: 6px;
-      border-radius: 14px;
-    }
-    .pill-group.three { grid-template-columns: repeat(3, 1fr); }
-    .pill {
-      background: transparent;
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .logo { font-size: 3.2rem; margin-bottom: 6px; }
+    h1 { font-size: 1.85rem; font-weight: 900; color: #c084fc; }
+    .tagline { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
+
+    .menu-btn {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 12px;
       border: none;
-      color: #94a3b8;
-      padding: 8px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
       cursor: pointer;
-    }
-    .pill.active { background: #6366f1; color: #fff; }
-    .scoreboard {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .score-box {
-      background: #0f172a;
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      color: #94a3b8;
-    }
-    .score-box strong { display: block; font-size: 1.25rem; color: #f8fafc; margin-top: 2px; }
-    .status {
-      background: rgba(56, 189, 248, 0.12);
-      color: #38bdf8;
-      padding: 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-    .board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
-      margin-bottom: 18px;
     }
-    .cell {
-      aspect-ratio: 1;
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .btn-secondary { background: #10b981; color: #0f172a; }
+    .btn-dark { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; }
+
+    .lvl-card {
       background: #0f172a;
       border: 2px solid #334155;
       border-radius: 16px;
-      font-size: 2.6rem;
+      padding: 14px;
+      margin-bottom: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lvl-card h3 { font-size: 1.05rem; margin-bottom: 2px; }
+    .lvl-card p { font-size: 0.8rem; color: #94a3b8; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .back-btn { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 7px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .badge { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; padding: 5px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .sbox { background: #0f172a; padding: 8px; border-radius: 12px; font-size: 0.78rem; color: #94a3b8; }
+    .sbox b { display: block; font-size: 1.2rem; color: #fff; margin-top: 2px; }
+
+    .status { background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 10px; border-radius: 12px; font-weight: 800; margin-bottom: 14px; }
+
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .cell {
+      height: 94px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      font-size: 2.5rem;
       font-weight: 900;
       color: #10b981;
       cursor: pointer;
-      transition: transform 0.1s, border-color 0.2s;
     }
-    .cell:active { transform: scale(0.95); }
     .cell.o { color: #f59e0b; }
-    .cell.win { background: rgba(16, 185, 129, 0.2); border-color: #10b981; }
-    .restart-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
+    .cell.win { background: rgba(16, 185, 129, 0.22); border-color: #10b981; }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 14px;
       border-radius: 14px;
-      background: #10b981;
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 1rem;
-      cursor: pointer;
+      margin-bottom: 10px;
     }
+    .toggle { padding: 7px 14px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; background: #10b981; color: #0f172a; }
+    .toggle.off { background: #334155; color: #94a3b8; }
   </style>
 </head>
 <body>
-  <div class="game-card">
-    <div class="header">
-      <h1>🎮 Tic-Tac-Toe Pro</h1>
-      <button class="sound-btn" id="soundToggle">🔊 On</button>
+  <div class="app">
+    <div id="menuScreen" class="screen active">
+      <div class="logo">🎮</div>
+      <h1>TicTac Master</h1>
+      <p class="tagline">Outsmart the AI or challenge a friend</p>
+      <button class="menu-btn btn-primary" onclick="goScreen('levelScreen')">🤖 Play vs Computer</button>
+      <button class="menu-btn btn-secondary" onclick="startGame('pvp', '2P')">👥 2 Players</button>
+      <button class="menu-btn btn-dark" onclick="goScreen('settingsScreen')">⚙️ Settings</button>
     </div>
 
-    <div class="controls">
-      <div class="pill-group" id="modeGroup">
-        <button class="pill active" data-mode="cpu">🤖 Vs Computer</button>
-        <button class="pill" data-mode="pvp">👥 2 Players</button>
+    <div id="levelScreen" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goScreen('menuScreen')">← Menu</button>
+        <span class="badge">Choose Difficulty</span>
       </div>
-      <div class="pill-group three" id="levelGroup">
-        <button class="pill active" data-level="easy">Easy</button>
-        <button class="pill" data-level="medium">Medium</button>
-        <button class="pill" data-level="hard">Hard</button>
+      <div class="lvl-card" onclick="startGame('cpu', 'easy')">
+        <div><h3>🟢 Easy</h3><p>Chill mode — great for warming up</p></div>
+        <span>▶</span>
+      </div>
+      <div class="lvl-card" onclick="startGame('cpu', 'medium')">
+        <div><h3>🟡 Medium</h3><p>Balanced AI — blocks & attacks</p></div>
+        <span>▶</span>
+      </div>
+      <div class="lvl-card" onclick="startGame('cpu', 'hard')">
+        <div><h3>🔴 Hard (Master)</h3><p>Unbeatable strategy — dare to try?</p></div>
+        <span>▶</span>
       </div>
     </div>
 
-    <div class="scoreboard">
-      <div class="score-box"><span id="p1Label">You (X)</span><strong id="scoreX">0</strong></div>
-      <div class="score-box">Draws<strong id="scoreD">0</strong></div>
-      <div class="score-box"><span id="p2Label">CPU (O)</span><strong id="scoreO">0</strong></div>
+    <div id="gameScreen" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goScreen('menuScreen')">← Menu</button>
+        <span class="badge" id="modeBadge">CPU • Easy</span>
+      </div>
+      <div class="scores">
+        <div class="sbox"><span id="p1Name">You (X)</span><b id="sx">0</b></div>
+        <div class="sbox">Draws<b id="sd">0</b></div>
+        <div class="sbox"><span id="p2Name">CPU (O)</span><b id="so">0</b></div>
+      </div>
+      <div class="status" id="statusText">Your Turn (X)</div>
+      <div class="board" id="board"></div>
+      <button class="menu-btn btn-secondary" onclick="resetRound()">🔄 New Round</button>
     </div>
 
-    <div class="status" id="status">Your Turn (X)</div>
-    <div class="board" id="board"></div>
-    <button class="restart-btn" id="restartBtn">🔄 New Round</button>
+    <div id="settingsScreen" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goScreen('menuScreen')">← Menu</button>
+        <span class="badge">Game Settings</span>
+      </div>
+      <div class="setting-row">
+        <span>🔊 Sound Effects</span>
+        <button id="sfxBtn" class="toggle" onclick="toggleSfx()">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>🎵 Arcade Music Loop</span>
+        <button id="bgmBtn" class="toggle off" onclick="toggleBgm()">OFF</button>
+      </div>
+      <div class="setting-row">
+        <span>📳 Vibration</span>
+        <button id="vibBtn" class="toggle" onclick="toggleVib()">ON</button>
+      </div>
+      <button class="menu-btn btn-dark" onclick="clearScores()">🗑️ Reset All Scores</button>
+    </div>
   </div>
 
   <script>
-    let board = Array(9).fill("");
-    let turn = "X";
-    let mode = "cpu";
-    let level = "easy";
-    let gameOver = false;
-    let soundOn = true;
-    let scores = { X: 0, O: 0, D: 0 };
+    let b = Array(9).fill(""), turn = "X", mode = "cpu", lvl = "easy", over = false;
+    let sfxOn = true, bgmOn = false, vibOn = true, bgmTimer = null;
+    let sc = { X: 0, O: 0, D: 0 };
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-    const wins = [
-      [0,1,2],[3,4,5],[6,7,8],
-      [0,3,6],[1,4,7],[2,5,8],
-      [0,4,8],[2,4,6]
-    ];
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(freq, duration, type = "sine") {
-      if (!soundOn) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+    function tone(freq, dur, type = "triangle", delay = 0, vol = 0.15) {
+      if (!sfxOn) return;
+      if (ctx.state === "suspended") ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
     }
 
-    function playSound(event) {
-      if (event === "tapX") playTone(520, 0.1, "triangle");
-      if (event === "tapO") playTone(380, 0.1, "triangle");
-      if (event === "win") { playTone(523, 0.12); setTimeout(() => playTone(659, 0.12), 110); setTimeout(() => playTone(784, 0.25), 220); }
-      if (event === "draw") { playTone(300, 0.15); setTimeout(() => playTone(260, 0.2), 140); }
+    function playFx(type) {
+      if (vibOn && navigator.vibrate) navigator.vibrate(type === "win" ? [60, 40, 80] : 25);
+      if (type === "x") tone(580, 0.09, "sine");
+      if (type === "o") tone(420, 0.09, "triangle");
+      if (type === "win") { tone(523, 0.12, "triangle", 0); tone(659, 0.12, "triangle", 0.11); tone(784, 0.12, "triangle", 0.22); tone(1046, 0.28, "triangle", 0.33); }
+      if (type === "lose") { tone(320, 0.18, "sawtooth", 0); tone(220, 0.32, "sawtooth", 0.18); }
+      if (type === "draw") { tone(440, 0.12, "sine", 0); tone(440, 0.16, "sine", 0.15); }
     }
 
-    const boardEl = document.getElementById("board");
-    const statusEl = document.getElementById("status");
-
-    function getWinner(b) {
-      for (const combo of wins) {
-        const [a, c, d] = combo;
-        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { player: b[a], combo };
-      }
-      if (!b.includes("")) return { player: "D", combo: [] };
-      return null;
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      sfxBtn.textContent = sfxOn ? "ON" : "OFF";
+      sfxBtn.className = "toggle" + (sfxOn ? "" : " off");
+      if (sfxOn) playFx("x");
     }
 
-    function minimax(b, isMax) {
-      const res = getWinner(b);
-      if (res) return res.player === "O" ? 10 : res.player === "X" ? -10 : 0;
-      let best = isMax ? -Infinity : Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (!b[i]) {
-          b[i] = isMax ? "O" : "X";
-          const score = minimax(b, !isMax);
-          b[i] = "";
-          best = isMax ? Math.max(best, score) : Math.min(best, score);
-        }
-      }
-      return best;
+    function toggleVib() {
+      vibOn = !vibOn;
+      vibBtn.textContent = vibOn ? "ON" : "OFF";
+      vibBtn.className = "toggle" + (vibOn ? "" : " off");
     }
 
-    function bestMove() {
-      const empty = board.map((v, i) => v === "" ? i : null).filter(v => v !== null);
-      if (level === "easy") return empty[Math.floor(Math.random() * empty.length)];
-      if (level === "medium" && Math.random() < 0.5) return empty[Math.floor(Math.random() * empty.length)];
-      let bestScore = -Infinity, move = empty[0];
-      for (const i of empty) {
-        board[i] = "O";
-        const score = minimax(board, false);
-        board[i] = "";
-        if (score > bestScore) { bestScore = score; move = i; }
-      }
-      return move;
-    }
-
-    function handleMove(i) {
-      if (board[i] || gameOver) return;
-      board[i] = turn;
-      playSound(turn === "X" ? "tapX" : "tapO");
-      const result = getWinner(board);
-      if (result) {
-        gameOver = true;
-        if (result.player === "D") {
-          scores.D++;
-          statusEl.textContent = "🤝 It's a Draw!";
-          playSound("draw");
-        } else {
-          scores[result.player]++;
-          statusEl.textContent = mode === "cpu"
-            ? (result.player === "X" ? "🎉 You Win!" : "🤖 Computer Wins!")
-            : `🎉 Player ${result.player} Wins!`;
-          playSound("win");
-        }
-        updateScores();
-        render(result.combo);
-        return;
-      }
-      turn = turn === "X" ? "O" : "X";
-      statusEl.textContent = mode === "cpu"
-        ? (turn === "X" ? "Your Turn (X)" : "🤖 Computer Thinking...")
-        : `Player ${turn}'s Turn`;
-      render();
-
-      if (mode === "cpu" && turn === "O" && !gameOver) {
-        setTimeout(() => handleMove(bestMove()), 350);
+    function toggleBgm() {
+      bgmOn = !bgmOn;
+      bgmBtn.textContent = bgmOn ? "ON" : "OFF";
+      bgmBtn.className = "toggle" + (bgmOn ? "" : " off");
+      if (bgmOn) {
+        const notes =;
+        let step = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmOn) return;
+          if (ctx.state === "suspended") ctx.resume();
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = notes[step % notes.length];
+          g.gain.setValueAtTime(0.04, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(); o.stop(ctx.currentTime + 0.25);
+          step++;
+        }, 320);
+      } else {
+        clearInterval(bgmTimer);
       }
     }
 
-    function updateScores() {
-      document.getElementById("scoreX").textContent = scores.X;
-      document.getElementById("scoreO").textContent = scores.O;
-      document.getElementById("scoreD").textContent = scores.D;
+    function goScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      playFx("x");
     }
 
-    function render(winCombo = []) {
-      boardEl.innerHTML = "";
-      board.forEach((val, i) => {
-        const btn = document.createElement("button");
-        btn.className = "cell" + (val === "O" ? " o" : "") + (winCombo.includes(i) ? " win" : "");
-        btn.textContent = val;
-        btn.onclick = () => { if (!(mode === "cpu" && turn === "O")) handleMove(i); };
-        boardEl.appendChild(btn);
-      });
+    function startGame(m, l) {
+      mode = m; lvl = l;
+      sc = { X: 0, O: 0, D: 0 };
+      sx.textContent = so.textContent = sd.textContent = 0;
+      p1Name.textContent = mode === "cpu" ? "You (X)" : "Player X";
+      p2Name.textContent = mode === "cpu" ? "CPU (O)" : "Player O";
+      modeBadge.textContent = mode === "cpu" ? `CPU • ${l.toUpperCase()}` : "👥 2 PLAYERS";
+      goScreen("gameScreen");
+      resetRound();
     }
 
-    function resetRound() {
-      board = Array(9).fill("");
-      turn = "X";
-      gameOver = false;
-      statusEl.textContent = mode === "cpu" ? "Your Turn (X)" : "Player X's Turn";
-      render();
+    function clearScores() {
+      sc = { X: 0, O: 0, D: 0 };
+      sx.textContent = so.textContent = sd.textContent = 0;
+      playFx("draw");
+      alert("All scores cleared!");
     }
 
-    document.getElementById("soundToggle").onclick = (e) => {
-      soundOn = !soundOn;
-      e.target.textContent = soundOn ? "🔊 On" : "🔇 Off";
-    };
-
-    document.querySelectorAll("#modeGroup .pill").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#modeGroup .pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        mode = btn.dataset.mode;
-        document.getElementById("levelGroup").style.display = mode === "cpu" ? "grid" : "none";
-        document.getElementById("p1Label").textContent = mode === "cpu" ? "You (X)" : "Player X";
-        document.getElementById("p2Label").textContent = mode === "cpu" ? "CPU (O)" : "Player O";
-        scores = { X: 0, O: 0, D: 0 };
-        updateScores();
-        resetRound();
-      };
-    });
-
-    document.querySelectorAll("#levelGroup .pill").forEach(btn => {
-      btn.onclick = () => {
-  
