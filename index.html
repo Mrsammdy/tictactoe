@@ -10,12 +10,15 @@
     .app { background: #1e293b; border: 1px solid #334155; border-radius: 26px; padding: 22px; width: 100%; max-width: 380px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); text-align: center; }
     .screen { display: none; }
     .screen.active { display: block; }
-    .logo { font-size: 3.2rem; margin-bottom: 6px; }
-    h1 { font-size: 1.85rem; font-weight: 900; color: #c084fc; }
-    .tagline { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
-    .menu-btn { width: 100%; padding: 15px; margin-bottom: 12px; border: none; border-radius: 16px; font-size: 1.05rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .logo { font-size: 3rem; margin-bottom: 4px; }
+    h1 { font-size: 1.8rem; font-weight: 900; color: #c084fc; }
+    .tagline { color: #94a3b8; font-size: 0.88rem; margin-bottom: 16px; }
+    .mini-board { display: flex; justify-content: space-around; background: #0f172a; border: 1px solid #334155; border-radius: 14px; padding: 10px; margin-bottom: 16px; font-size: 0.85rem; }
+    .mini-board b { color: #10b981; font-size: 1.05rem; }
+    .menu-btn { width: 100%; padding: 14px; margin-bottom: 10px; border: none; border-radius: 16px; font-size: 1.02rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
     .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
     .btn-secondary { background: #10b981; color: #0f172a; }
+    .btn-gold { background: #f59e0b; color: #0f172a; }
     .btn-dark { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; }
     .lvl-card { background: #0f172a; border: 2px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 10px; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .lvl-card h3 { font-size: 1.05rem; margin-bottom: 2px; }
@@ -24,8 +27,8 @@
     .back-btn { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 7px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .badge { background: rgba(139,92,246,0.2); color: #c4b5fd; padding: 5px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
     .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .sbox { background: #0f172a; padding: 8px; border-radius: 12px; font-size: 0.78rem; color: #94a3b8; }
-    .sbox b { display: block; font-size: 1.2rem; color: #fff; margin-top: 2px; }
+    .sbox { background: #0f172a; padding: 10px 8px; border-radius: 12px; font-size: 0.78rem; color: #94a3b8; }
+    .sbox b { display: block; font-size: 1.25rem; color: #fff; margin-top: 2px; }
     .status { background: rgba(56,189,248,0.15); color: #38bdf8; padding: 10px; border-radius: 12px; font-weight: 800; margin-bottom: 14px; }
     .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     .cell { height: 94px; background: #0f172a; border: 2px solid #334155; border-radius: 16px; font-size: 2.5rem; font-weight: 900; color: #10b981; cursor: pointer; }
@@ -42,8 +45,13 @@
       <div class="logo">🎮</div>
       <h1>TicTac Master</h1>
       <p class="tagline">Outsmart the AI or challenge a friend</p>
+      <div class="mini-board">
+        <span>🏆 Wins: <b id="miniWins">0</b></span>
+        <span>🎯 Win Rate: <b id="miniRate">0%</b></span>
+      </div>
       <button class="menu-btn btn-primary" onclick="goScreen('levelScreen')">🤖 Play vs Computer</button>
       <button class="menu-btn btn-secondary" onclick="startGame('pvp', '2P')">👥 2 Players</button>
+      <button class="menu-btn btn-gold" onclick="goScreen('scoreScreen')">🏆 Scoreboard</button>
       <button class="menu-btn btn-dark" onclick="goScreen('settingsScreen')">⚙️ Settings</button>
     </div>
 
@@ -70,6 +78,21 @@
       <div class="status" id="statusText">Your Turn (X)</div>
       <div class="board" id="board"></div>
       <button class="menu-btn btn-secondary" onclick="resetRound()">🔄 New Round</button>
+    </div>
+
+    <div id="scoreScreen" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goScreen('menuScreen')">← Menu</button>
+        <span class="badge">🏆 All-Time Scoreboard</span>
+      </div>
+      <div class="scores">
+        <div class="sbox">AI Wins<b id="stWins">0</b></div>
+        <div class="sbox">Draws<b id="stDraw">0</b></div>
+        <div class="sbox">AI Losses<b id="stLoss">0</b></div>
+      </div>
+      <div class="setting-row"><span>🎯 Win Rate vs CPU</span><b id="stRate" style="color:#10b981;">0%</b></div>
+      <div class="setting-row"><span>👥 2-Player Record</span><b id="stP2" style="color:#38bdf8;">X: 0 | O: 0</b></div>
+      <button class="menu-btn btn-dark" onclick="clearScores()">🗑️ Reset Scoreboard</button>
     </div>
 
     <div id="settingsScreen" class="screen">
