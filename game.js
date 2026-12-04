@@ -1,31 +1,85 @@
 var b = ["", "", "", "", "", "", "", "", ""];
 var turn = "X", mode = "cpu", lvl = "easy", over = false;
-var sfxOn = true, vibOn = true;
+var sfxOn = true, vibOn = true, bgmOn = false, bgmTimer = null;
 var sc = { X: 0, O: 0, D: 0 };
+var allTime = JSON.parse(localStorage.getItem("ttm_scores") || '{"wins":0,"losses":0,"draws":0,"p2x":0,"p2o":0}');
 var wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 var AudioCtx = window.AudioContext || window.webkitAudioContext;
 var ctx = AudioCtx ? new AudioCtx() : null;
 
-function tone(freq, dur, type, delay) {
-  if (!sfxOn || !ctx) return;
+function saveAllTime() {
+  localStorage.setItem("ttm_scores", JSON.stringify(allTime));
+  renderStats();
+}
+
+function renderStats() {
+  var total = allTime.wins + allTime.losses + allTime.draws;
+  var rate = total ? Math.round((allTime.wins / total) * 100) : 0;
+  if (document.getElementById("stWins")) {
+    document.getElementById("stWins").textContent = allTime.wins;
+    document.getElementById("stLoss").textContent = allTime.losses;
+    document.getElementById("stDraw").textContent = allTime.draws;
+    document.getElementById("stRate").textContent = rate + "%";
+    document.getElementById("stP2").textContent = "X: " + allTime.p2x + "  |  O: " + allTime.p2o;
+    document.getElementById("miniWins").textContent = allTime.wins;
+    document.getElementById("miniRate").textContent = rate + "%";
+  }
+}
+
+function tone(freq, dur, type, delay, vol) {
+  if (!ctx) return;
   if (ctx.state === "suspended") ctx.resume();
   var o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type || "triangle";
+  o.type = type || "sine";
   o.frequency.value = freq;
-  g.gain.setValueAtTime(0.15, ctx.currentTime + (delay || 0));
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (delay || 0) + dur);
+  var start = ctx.currentTime + (delay || 0);
+  g.gain.setValueAtTime(0.001, start);
+  g.gain.linearRampToValueAtTime(vol || 0.14, start + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
   o.connect(g); g.connect(ctx.destination);
-  o.start(ctx.currentTime + (delay || 0));
-  o.stop(ctx.currentTime + (delay || 0) + dur);
+  o.start(start);
+  o.stop(start + dur);
 }
 
 function playFx(type) {
   if (vibOn && navigator.vibrate) navigator.vibrate(type === "win" ? 80 : 25);
-  if (type === "x") tone(580, 0.09, "sine", 0);
-  if (type === "o") tone(420, 0.09, "triangle", 0);
-  if (type === "win") { tone(523, 0.12, "triangle", 0); tone(659, 0.12, "triangle", 0.11); tone(784, 0.25, "triangle", 0.22); }
-  if (type === "lose") { tone(320, 0.18, "sawtooth", 0); tone(220, 0.3, "sawtooth", 0.18); }
-  if (type === "draw") { tone(440, 0.12, "sine", 0); tone(440, 0.16, "sine", 0.15); }
+  if (!sfxOn) return;
+  if (type === "x") tone(528, 0.12, "sine", 0, 0.13);
+  if (type === "o") tone(396, 0.12, "sine", 0, 0.13);
+  if (type === "win") { tone(523.25, 0.18, "sine", 0, 0.15); tone(659.25, 0.18, "sine", 0.14, 0.15); tone(783.99, 0.35, "sine", 0.28, 0.16); }
+  if (type === "lose") { tone(293.66, 0.25, "sine", 0, 0.13); tone(220, 0.4, "sine", 0.22, 0.13); }
+  if (type === "draw") { tone(392, 0.18, "sine", 0, 0.12); tone(349.23, 0.22, "sine", 0.18, 0.12); }
+}
+
+function playChillChord(step) {
+  var chords = [
+    [220.00, 261.63, 329.63, 392.00],
+    [174.61, 220.00, 261.63, 329.63],
+    [130.81, 196.00, 246.94, 293.66],
+    [196.00, 246.94, 293.66, 349.23]
+  ];
+  var c = chords[step % chords.length];
+  for (var i = 0; i < c.length; i++) {
+    tone(c[i], 2.1, "sine", i * 0.12, 0.032);
+  }
+}
+
+function toggleBgm() {
+  bgmOn = !bgmOn;
+  var btn = document.getElementById("bgmBtn");
+  if (btn) {
+    btn.textContent = bgmOn ? "ON" : "OFF";
+    btn.className = "toggle" + (bgmOn ? "" : " off");
+  }
+  if (bgmOn) {
+    var step = 0;
+    playChillChord(step++);
+    bgmTimer = setInterval(function() {
+      if (bgmOn) playChillChord(step++);
+    }, 2400);
+  } else {
+    clearInterval(bgmTimer);
+  }
 }
 
 function toggleSfx() {
@@ -47,6 +101,7 @@ function goScreen(id) {
   var screens = document.querySelectorAll(".screen");
   for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
   document.getElementById(id).classList.add("active");
+  renderStats();
   playFx("x");
 }
 
@@ -65,11 +120,13 @@ function startGame(m, l) {
 
 function clearScores() {
   sc = { X: 0, O: 0, D: 0 };
+  allTime = { wins: 0, losses: 0, draws: 0, p2x: 0, p2o: 0 };
+  saveAllTime();
   document.getElementById("sx").textContent = 0;
   document.getElementById("so").textContent = 0;
   document.getElementById("sd").textContent = 0;
   playFx("draw");
-  alert("Scores reset!");
+  alert("All-time scoreboard reset!");
 }
 
 function check(arr) {
@@ -115,14 +172,23 @@ function play(i) {
   var res = check(b);
   if (res) {
     over = true;
-    if (res.p === "D") { sc.D++; document.getElementById("statusText").textContent = "🤝 Match Drawn!"; playFx("draw"); }
-    else {
+    if (res.p === "D") {
+      sc.D++;
+      if (mode === "cpu") allTime.draws++;
+      document.getElementById("statusText").textContent = "🤝 Match Drawn!";
+      playFx("draw");
+    } else {
       sc[res.p]++;
-      document.getElementById("statusText").textContent = mode === "cpu"
-        ? (res.p === "X" ? "🏆 Victory! You Beat the AI!" : "🤖 CPU Wins!")
-        : ("🏆 Player " + res.p + " Wins!");
+      if (mode === "cpu") {
+        if (res.p === "X") allTime.wins++; else allTime.losses++;
+        document.getElementById("statusText").textContent = res.p === "X" ? "🏆 Victory! You Beat the AI!" : "🤖 CPU Wins!";
+      } else {
+        if (res.p === "X") allTime.p2x++; else allTime.p2o++;
+        document.getElementById("statusText").textContent = "🏆 Player " + res.p + " Wins!";
+      }
       playFx(mode === "cpu" && res.p === "O" ? "lose" : "win");
     }
+    saveAllTime();
     document.getElementById("sx").textContent = sc.X;
     document.getElementById("so").textContent = sc.O;
     document.getElementById("sd").textContent = sc.D;
@@ -155,3 +221,5 @@ function resetRound() {
   document.getElementById("statusText").textContent = mode === "cpu" ? "Your Turn (X)" : "Player X's Turn";
   draw([]);
 }
+
+renderStats();
