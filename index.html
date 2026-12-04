@@ -27,11 +27,9 @@
     }
     .screen { display: none; }
     .screen.active { display: block; }
-
     .logo { font-size: 3.2rem; margin-bottom: 6px; }
     h1 { font-size: 1.85rem; font-weight: 900; color: #c084fc; }
     .tagline { color: #94a3b8; font-size: 0.9rem; margin-bottom: 24px; }
-
     .menu-btn {
       width: 100%;
       padding: 15px;
@@ -49,7 +47,6 @@
     .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
     .btn-secondary { background: #10b981; color: #0f172a; }
     .btn-dark { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; }
-
     .lvl-card {
       background: #0f172a;
       border: 2px solid #334155;
@@ -64,17 +61,13 @@
     }
     .lvl-card h3 { font-size: 1.05rem; margin-bottom: 2px; }
     .lvl-card p { font-size: 0.8rem; color: #94a3b8; }
-
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .back-btn { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; padding: 7px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
     .badge { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; padding: 5px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
-
     .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .sbox { background: #0f172a; padding: 8px; border-radius: 12px; font-size: 0.78rem; color: #94a3b8; }
     .sbox b { display: block; font-size: 1.2rem; color: #fff; margin-top: 2px; }
-
     .status { background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 10px; border-radius: 12px; font-weight: 800; margin-bottom: 14px; }
-
     .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     .cell {
       height: 94px;
@@ -88,7 +81,6 @@
     }
     .cell.o { color: #f59e0b; }
     .cell.win { background: rgba(16, 185, 129, 0.22); border-color: #10b981; }
-
     .setting-row {
       display: flex;
       justify-content: space-between;
@@ -169,56 +161,67 @@
   </div>
 
   <script>
-    let b = Array(9).fill(""), turn = "X", mode = "cpu", lvl = "easy", over = false;
-    let sfxOn = true, bgmOn = false, vibOn = true, bgmTimer = null;
-    let sc = { X: 0, O: 0, D: 0 };
-    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var b = new Array("", "", "", "", "", "", "", "", "");
+    var turn = "X", mode = "cpu", lvl = "easy", over = false;
+    var sfxOn = true, bgmOn = false, vibOn = true, bgmTimer = null;
+    var sc = { X: 0, O: 0, D: 0 };
+    var wins = new Array(
+      new Array(0,1,2), new Array(3,4,5), new Array(6,7,8),
+      new Array(0,3,6), new Array(1,4,7), new Array(2,5,8),
+      new Array(0,4,8), new Array(2,4,6)
+    );
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    var ctx = AudioCtx ? new AudioCtx() : null;
 
-    function tone(freq, dur, type = "triangle", delay = 0, vol = 0.15) {
-      if (!sfxOn) return;
+    function tone(freq, dur, type, delay, vol) {
+      if (!sfxOn || !ctx) return;
       if (ctx.state === "suspended") ctx.resume();
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.value = freq;
-      g.gain.setValueAtTime(vol, ctx.currentTime + delay);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "triangle";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.15, ctx.currentTime + (delay || 0));
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (delay || 0) + dur);
       o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur);
+      o.start(ctx.currentTime + (delay || 0));
+      o.stop(ctx.currentTime + (delay || 0) + dur);
     }
 
     function playFx(type) {
-      if (vibOn && navigator.vibrate) navigator.vibrate(type === "win" ? [60, 40, 80] : 25);
-      if (type === "x") tone(580, 0.09, "sine");
-      if (type === "o") tone(420, 0.09, "triangle");
-      if (type === "win") { tone(523, 0.12, "triangle", 0); tone(659, 0.12, "triangle", 0.11); tone(784, 0.12, "triangle", 0.22); tone(1046, 0.28, "triangle", 0.33); }
-      if (type === "lose") { tone(320, 0.18, "sawtooth", 0); tone(220, 0.32, "sawtooth", 0.18); }
-      if (type === "draw") { tone(440, 0.12, "sine", 0); tone(440, 0.16, "sine", 0.15); }
+      if (vibOn && navigator.vibrate) navigator.vibrate(type === "win" ? 80 : 25);
+      if (type === "x") tone(580, 0.09, "sine", 0, 0.15);
+      if (type === "o") tone(420, 0.09, "triangle", 0, 0.15);
+      if (type === "win") { tone(523, 0.12, "triangle", 0, 0.15); tone(659, 0.12, "triangle", 0.11, 0.15); tone(784, 0.12, "triangle", 0.22, 0.15); tone(1046, 0.28, "triangle", 0.33, 0.15); }
+      if (type === "lose") { tone(320, 0.18, "sawtooth", 0, 0.12); tone(220, 0.32, "sawtooth", 0.18, 0.12); }
+      if (type === "draw") { tone(440, 0.12, "sine", 0, 0.12); tone(440, 0.16, "sine", 0.15, 0.12); }
     }
 
     function toggleSfx() {
       sfxOn = !sfxOn;
-      sfxBtn.textContent = sfxOn ? "ON" : "OFF";
-      sfxBtn.className = "toggle" + (sfxOn ? "" : " off");
+      var btn = document.getElementById("sfxBtn");
+      btn.textContent = sfxOn ? "ON" : "OFF";
+      btn.className = "toggle" + (sfxOn ? "" : " off");
       if (sfxOn) playFx("x");
     }
 
     function toggleVib() {
       vibOn = !vibOn;
-      vibBtn.textContent = vibOn ? "ON" : "OFF";
-      vibBtn.className = "toggle" + (vibOn ? "" : " off");
+      var btn = document.getElementById("vibBtn");
+      btn.textContent = vibOn ? "ON" : "OFF";
+      btn.className = "toggle" + (vibOn ? "" : " off");
     }
 
     function toggleBgm() {
       bgmOn = !bgmOn;
-      bgmBtn.textContent = bgmOn ? "ON" : "OFF";
-      bgmBtn.className = "toggle" + (bgmOn ? "" : " off");
-      if (bgmOn) {
-        const notes =;
-        let step = 0;
-        bgmTimer = setInterval(() => {
+      var btn = document.getElementById("bgmBtn");
+      btn.textContent = bgmOn ? "ON" : "OFF";
+      btn.className = "toggle" + (bgmOn ? "" : " off");
+      if (bgmOn && ctx) {
+        var notes = new Array(262, 330, 392, 330);
+        var step = 0;
+        bgmTimer = setInterval(function() {
           if (!bgmOn) return;
           if (ctx.state === "suspended") ctx.resume();
-          const o = ctx.createOscillator(), g = ctx.createGain();
+          var o = ctx.createOscillator(), g = ctx.createGain();
           o.type = "sine"; o.frequency.value = notes[step % notes.length];
           g.gain.setValueAtTime(0.04, ctx.currentTime);
           g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
@@ -232,7 +235,8 @@
     }
 
     function goScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      var screens = document.querySelectorAll(".screen");
+      for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
       document.getElementById(id).classList.add("active");
       playFx("x");
     }
@@ -240,18 +244,4 @@
     function startGame(m, l) {
       mode = m; lvl = l;
       sc = { X: 0, O: 0, D: 0 };
-      sx.textContent = so.textContent = sd.textContent = 0;
-      p1Name.textContent = mode === "cpu" ? "You (X)" : "Player X";
-      p2Name.textContent = mode === "cpu" ? "CPU (O)" : "Player O";
-      modeBadge.textContent = mode === "cpu" ? `CPU • ${l.toUpperCase()}` : "👥 2 PLAYERS";
-      goScreen("gameScreen");
-      resetRound();
-    }
-
-    function clearScores() {
-      sc = { X: 0, O: 0, D: 0 };
-      sx.textContent = so.textContent = sd.textContent = 0;
-      playFx("draw");
-      alert("All scores cleared!");
-    }
-
+      document.getElementById("sx").textContent = 0;
