@@ -1,0 +1,42 @@
+name: Generate App Icons
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/make-icons.yml'
+jobs:
+  build-icons:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create 192x192 and 512x512 PNG icons
+        run: |
+          python3 -c '
+          import zlib, struct
+          def make_png(size, filename):
+              w = h = size
+              raw = bytearray()
+              for y in range(h):
+                  raw.append(0)
+                  for x in range(w):
+                      cx, cy = abs(x - w/2), abs(y - h/2)
+                      if cx < w*0.35 and cy < h*0.35 and abs(cx - cy) < w*0.07:
+                          raw.extend([16, 185, 129, 255])
+                      else:
+                          raw.extend([49, 16, 66, 255])
+              def chunk(tag, data):
+                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+              png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
+              open(filename, "wb").write(png)
+          make_png(192, "icon-192.png")
+          make_png(512, "icon-512.png")
+          '
+      - name: Commit PNG icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add icon-192.png icon-512.png
+          git commit -m "Add local PNG app icons" || exit 0
+          git push
